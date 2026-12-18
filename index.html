@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gift List</title>
+<meta name="theme-color" content="#eaf3fc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gift List">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+  :root{
+    --bg1:#f4f9ff; --bg2:#e6f0fb;
+    --card:#ffffffcc; --ink:#35507a; --muted:#8aa0bf;
+    --line:#dbe8f6; --primary:#8fb8e6; --primary-d:#6f9fd4; --soft:#edf4fc;
+    --blush:#f6e9f1; --danger:#c78a99;
+    --shadow:0 6px 24px rgba(111,159,212,.14);
+    --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:var(--bg2)}
+  body{margin:0;min-height:100vh;color:var(--ink);
+    background:linear-gradient(170deg,var(--bg1),var(--bg2) 60%,#eef0fb);
+    font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .wrap{max-width:640px;margin:0 auto;padding:34px 18px 70px}
+  header{text-align:center;margin-bottom:26px}
+  h1{margin:0;font-family:var(--serif);font-weight:500;font-style:italic;font-size:2.3rem;letter-spacing:.01em}
+  .sub{margin:6px 0 0;color:var(--muted);font-size:.95rem;letter-spacing:.04em}
+  .card{background:var(--card);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border:1px solid #fff;outline:1px solid var(--line);outline-offset:-1px;
+    border-radius:24px;padding:18px;box-shadow:var(--shadow);margin-bottom:18px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  select,input[type=text],input[type=number],input[type=search]{
+    font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);
+    border-radius:16px;padding:11px 14px;min-width:0;width:100%}
+  input::placeholder{color:#a9bbd3}
+  select:focus,input:focus,button:focus-visible{outline:2px solid #bcd6f1;outline-offset:1px;border-color:#bcd6f1}
+  select{font-family:var(--serif);font-size:1.1rem;appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%238fb8e6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:999px;padding:9px 16px;transition:background .15s,transform .05s}
+  button:hover{background:var(--soft)}
+  button:active{transform:scale(.97)}
+  button.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+  button.primary:hover{background:var(--primary-d)}
+  button.ghost{border-color:transparent;background:transparent;color:var(--muted);padding:6px 10px;font-size:.9rem}
+  button.ghost:hover{background:var(--soft);color:var(--ink)}
+  button.ghost.del:hover{background:var(--blush);color:var(--danger)}
+  .listbar{display:flex;flex-direction:column;gap:10px}
+  .listbtns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+
+  .add{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .add .full{grid-column:1/-1}
+  .add button{grid-column:1/-1;padding:12px}
+
+  .tabs{display:flex;gap:6px;justify-content:center;margin-top:12px}
+  .tabs button{padding:7px 16px;font-size:.92rem;color:var(--muted)}
+  .tabs button.on{background:var(--soft);border-color:#c9dcf1;color:var(--ink);font-weight:600}
+
+  ul{list-style:none;margin:14px 0 0;padding:0}
+  li.item{display:flex;gap:14px;align-items:center;padding:14px 6px;border-bottom:1px dashed var(--line)}
+  li.item:last-child{border-bottom:0}
+  input.chk{appearance:none;-webkit-appearance:none;width:28px;height:28px;flex:none;margin:0;cursor:pointer;
+    border:2px solid var(--primary);border-radius:50%;background:#fff;transition:background .15s}
+  input.chk:checked{background:var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat}
+  .info{flex:1 1 auto;min-width:0}
+  .who{font-family:var(--serif);font-size:1.15rem}
+  .what{color:var(--muted);overflow-wrap:anywhere}
+  li.item.done .who,li.item.done .what{text-decoration:line-through;text-decoration-color:#b8cde6;opacity:.55}
+  li.group{margin:18px 0 0;padding:0}
+  li.group:first-child{margin-top:4px}
+  .gtag{display:inline-flex;align-items:center;gap:8px;font-family:var(--serif);font-style:italic;font-size:1.05rem;
+    color:var(--ink);background:var(--blush);padding:4px 16px;border-radius:999px}
+  .gtag small{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:normal;
+    font-size:.78rem;color:var(--muted)}
+  li.group + li.item{padding-top:10px}
+  .acts{display:flex;gap:0;flex:none}
+  .edit{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1}
+  .edit .full{grid-column:1/-1}
+  .edit .btns{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
+  .empty{text-align:center;color:var(--muted);padding:30px 8px;font-family:var(--serif);font-style:italic}
+
+  .tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+  .note{color:var(--muted);font-size:.82rem;text-align:center;margin:16px 0 0}
+
+  dialog{border:0;border-radius:24px;padding:22px;color:var(--ink);background:#fff;
+    box-shadow:0 14px 50px rgba(53,80,122,.28);width:min(92vw,380px)}
+  dialog::backdrop{background:rgba(53,80,122,.28)}
+  dialog h3{margin:0 0 12px;font-family:var(--serif);font-weight:500;font-style:italic;font-size:1.4rem}
+  dialog input{margin-bottom:16px}
+  dialog .row{justify-content:flex-end}
+  dialog p{margin:0 0 16px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Gift List</h1>
+    <p class="sub">who, what, and whether it's done</p>
+  </header>
+
+  <div class="card listbar">
+    <select id="listSelect" aria-label="Occasion list"></select>
+    <div class="listbtns">
+      <button id="newList" class="primary">New list</button>
+      <button id="renameList">Rename</button>
+      <button id="deleteList">Delete list</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <form id="addForm" class="add" autocomplete="off">
+      <input id="fName" type="text" placeholder="Name" required>
+      <input id="fGift" type="text" placeholder="Gift" required>
+      <input id="fCat" type="text" class="full" list="catList" placeholder="Category, like a family (optional)">
+      <datalist id="catList"></datalist>
+      <button class="primary" type="submit">Add to list</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <input type="search" id="search" placeholder="Search name, gift or category">
+    <div class="tabs" id="tabs">
+      <button data-f="all" class="on">All</button>
+      <button data-f="todo">To give</button>
+      <button data-f="done">Given</button>
+    </div>
+    <ul id="items"></ul>
+    <div class="empty" id="empty" hidden></div>
+  </div>
+
+  <div class="tools">
+    <button id="uncheckAll" class="ghost">Uncheck all</button>
+    <button id="exportBtn" class="ghost">Save backup file</button>
+    <button id="importBtn" class="ghost">Restore backup</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+  </div>
+  <p class="note" id="note">Your lists are saved on this device automatically.</p>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="dlgForm">
+    <h3 id="dlgTitle">List name</h3>
+    <input type="text" id="dlgInput" placeholder="e.g. Christmas 2026" required>
+    <div class="row">
+      <button value="cancel" type="button" id="dlgCancel">Cancel</button>
+      <button class="primary" value="ok">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirmDlg">
+  <form method="dialog" id="confirmForm">
+    <h3 id="cTitle">Are you sure?</h3>
+    <p id="cText"></p>
+    <div class="row">
+      <button value="cancel" type="button" id="cCancel">Cancel</button>
+      <button class="primary" value="ok" id="cOk">Yes</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const KEY = 'giftChecklist.v1';
+const uid = () => Math.random().toString(36).slice(2, 10);
+const $ = id => document.getElementById(id);
+
+let state = load();
+let filter = 'all', query = '', editingId = null;
+
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.lists) && s.lists.length) return s;
+  }catch(e){}
+  const id = uid();
+  return {lists:[{id, name:'Christmas 2026', items:[]}], active:id};
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ alert('Could not save on this device. Storage may be blocked or full.'); }
+}
+const cur = () => state.lists.find(l => l.id === state.active) || state.lists[0];
+
+/* ask the browser to keep this data and not clear it automatically */
+async function keepStorage(){
+  try{
+    if (navigator.storage && navigator.storage.persist){
+      const ok = (await navigator.storage.persisted()) || (await navigator.storage.persist());
+      if (ok) $('note').textContent = 'Your lists are saved on this device and kept safe from automatic clearing.';
+    }
+  }catch(e){}
+}
+
+function render(){
+  const list = cur();
+  state.active = list.id;
+
+  const sel = $('listSelect');
+  sel.innerHTML = '';
+  state.lists.forEach(l => {
+    const o = document.createElement('option');
+    o.value = l.id; o.textContent = l.name; o.selected = l.id === list.id;
+    sel.appendChild(o);
+  });
+
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.f === filter));
+
+  /* category suggestions for this list */
+  const cats = [];
+  list.items.forEach(i => { const c = (i.category || '').trim(); if (c && !cats.some(x => x.toLowerCase() === c.toLowerCase())) cats.push(c); });
+  const dl = $('catList'); dl.innerHTML = '';
+  cats.forEach(c => { const o = document.createElement('option'); o.value = c; dl.appendChild(o); });
+
+  const q = query.trim().toLowerCase();
+  const shown = list.items.filter(i =>
+    (filter === 'all' || (filter === 'done') === !!i.given) &&
+    (!q || i.name.toLowerCase().includes(q) || i.gift.toLowerCase().includes(q) ||
+      (i.category || '').toLowerCase().includes(q)));
+
+  const ul = $('items'); ul.innerHTML = '';
+
+  /* group by category, in the order each category first appears; no category goes last */
+  const groups = [];
+  shown.forEach(i => {
+    const c = (i.category || '').trim();
+    const key = c.toLowerCase();
+    let g = groups.find(x => x.key === key);
+    if (!g){ g = {key, label:c, items:[]}; groups.push(g); }
+    g.items.push(i);
+  });
+  groups.sort((a, b) => (a.key === '') - (b.key === ''));
+  const hasCats = groups.some(g => g.key !== '');
+
+  groups.forEach(g => {
+    if (hasCats){
+      const h = document.createElement('li'); h.className = 'group';
+      const tag = document.createElement('span'); tag.className = 'gtag';
+      tag.textContent = g.label || 'No category';
+      const small = document.createElement('small');
+      small.textContent = g.items.filter(x => x.given).length + ' of ' + g.items.length + ' given';
+      tag.appendChild(small); h.appendChild(tag); ul.appendChild(h);
+    }
+    g.items.forEach(i => ul.appendChild(row(i)));
+  });
+  const empty = $('empty');
+  empty.hidden = shown.length > 0;
+  empty.textContent = list.items.length ? 'Nothing matches.' : 'Your list is empty. Add your first gift above.';
+}
+
+function btn(text, cls, fn){
+  const b = document.createElement('button');
+  b.textContent = text; b.className = cls || ''; b.type = 'button';
+  b.addEventListener('click', fn); return b;
+}
+
+function row(i){
+  const li = document.createElement('li');
+  li.className = 'item' + (i.given ? ' done' : '');
+
+  const cb = document.createElement('input');
+  cb.type = 'checkbox'; cb.className = 'chk'; cb.checked = !!i.given;
+  cb.setAttribute('aria-label', 'Given to ' + i.name);
+  cb.addEventListener('change', () => { i.given = cb.checked; save(); render(); });
+  li.appendChild(cb);
+
+  if (editingId === i.id){
+    const f = document.createElement('div'); f.className = 'edit';
+    const n = Object.assign(document.createElement('input'), {type:'text', value:i.name, placeholder:'Name'});
+    const g = Object.assign(document.createElement('input'), {type:'text', value:i.gift, placeholder:'Gift'});
+    const p = Object.assign(document.createElement('input'), {type:'text', value:i.category || '', placeholder:'Category (optional)'});
+    p.className = 'full'; p.setAttribute('list', 'catList');
+    const commit = () => {
+      if (!n.value.trim() || !g.value.trim()) return;
+      i.name = n.value.trim(); i.gift = g.value.trim();
+      i.category = p.value.trim();
+      delete i.price;
+      editingId = null; save(); render();
+    };
+    [n,g,p].forEach(x => x.addEventListener('keydown', e => {
+      if (e.key === 'Enter') commit();
+      if (e.key === 'Escape'){ editingId = null; render(); }
+    }));
+    const b = document.createElement('div'); b.className = 'btns';
+    b.append(btn('Cancel','',() => { editingId = null; render(); }), btn('Save','primary',commit));
+    f.append(n, g, p, b);
+    li.appendChild(f);
+    setTimeout(() => n.focus(), 0);
+    return li;
+  }
+
+  const info = document.createElement('div'); info.className = 'info';
+  const who = document.createElement('div'); who.className = 'who'; who.textContent = i.name;
+  const what = document.createElement('div'); what.className = 'what'; what.textContent = i.gift;
+  info.append(who, what);
+  li.appendChild(info);
+
+  const acts = document.createElement('div'); acts.className = 'acts';
+  acts.append(
+    btn('Edit','ghost',() => { editingId = i.id; render(); }),
+    btn('Remove','ghost del',() => {
+      confirmAsk('Remove this gift?', i.gift + ' for ' + i.name, () => {
+        const l = cur(); l.items = l.items.filter(x => x.id !== i.id); save(); render();
+      });
+    })
+  );
+  li.appendChild(acts);
+  return li;
+}
+
+/* add */
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('fName').value.trim(), gift = $('fGift').value.trim(), category = $('fCat').value.trim();
+  if (!name || !gift) return;
+  cur().items.push({id:uid(), name, gift, category, given:false});
+  e.target.reset(); $('fName').focus(); save(); render(); keepStorage();
+});
+
+/* filters */
+$('tabs').addEventListener('click', e => { if (e.target.dataset.f){ filter = e.target.dataset.f; render(); } });
+$('search').addEventListener('input', e => { query = e.target.value; render(); });
+
+/* dialogs */
+const dlg = $('dlg'); let dlgCb = null;
+function askName(title, value, cb){
+  $('dlgTitle').textContent = title; $('dlgInput').value = value || ''; dlgCb = cb;
+  dlg.showModal(); $('dlgInput').select();
+}
+$('dlgCancel').addEventListener('click', () => dlg.close());
+$('dlgForm').addEventListener('submit', () => {
+  const v = $('dlgInput').value.trim();
+  if (v && dlgCb) dlgCb(v);
+});
+
+const cdlg = $('confirmDlg'); let cCb = null;
+function confirmAsk(title, text, cb){
+  $('cTitle').textContent = title; $('cText').textContent = text; cCb = cb; cdlg.showModal();
+}
+$('cCancel').addEventListener('click', () => cdlg.close());
+$('confirmForm').addEventListener('submit', () => { if (cCb) cCb(); });
+
+/* lists */
+$('listSelect').addEventListener('change', e => { state.active = e.target.value; editingId = null; save(); render(); });
+$('newList').addEventListener('click', () => askName('New list', '', v => {
+  const l = {id:uid(), name:v, items:[]}; state.lists.push(l); state.active = l.id; save(); render();
+}));
+$('renameList').addEventListener('click', () => askName('Rename list', cur().name, v => { cur().name = v; save(); render(); }));
+$('deleteList').addEventListener('click', () => {
+  if (state.lists.length === 1){
+    confirmAsk('Only one list', 'You need at least one list. Rename it, or make a new one first.', () => {});
+    return;
+  }
+  confirmAsk('Delete this list?', '"' + cur().name + '" and all its gifts will be removed.', () => {
+    state.lists = state.lists.filter(l => l.id !== state.active);
+    state.active = state.lists[0].id; save(); render();
+  });
+});
+
+/* tools */
+$('uncheckAll').addEventListener('click', () => confirmAsk('Uncheck everything?', 'Every gift in this list will go back to "to give".', () => {
+  cur().items.forEach(i => i.given = false); save(); render();
+}));
+$('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'gift-list-backup.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('importBtn').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try{
+    const s = JSON.parse(await f.text());
+    if (!s || !Array.isArray(s.lists) || !s.lists.length) throw 0;
+    confirmAsk('Restore this backup?', 'This replaces everything currently saved on this device.', () => {
+      state = s;
+      if (!state.lists.some(l => l.id === state.active)) state.active = state.lists[0].id;
+      save(); render();
+    });
+  }catch(err){ confirmAsk('Hmm', 'That file is not a valid backup.', () => {}); }
+  e.target.value = '';
+});
+
+/* offline + installable */
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
+render();
+keepStorage();
+</script>
+</body>
+</html>
